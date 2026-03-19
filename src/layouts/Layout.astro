@@ -1,0 +1,198 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const {
+  title = 'Devashish Jadhav — AI tooling engineer',
+  description = 'I build AI infrastructure for developers. Creator of Loom, Toolmark, and TokenGuard. Open to consulting on LLM integration, MCP servers, and RAG pipelines.',
+  ogImage = '/og.png',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href={canonicalURL} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@dev_j7" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(ogImage, Astro.site)} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Preconnect for fonts (already in global.css @import, preconnect speeds it up) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  </head>
+
+  <body>
+    <div class="site-wrap">
+      <nav class="nav">
+        <a href="/" class="nav-logo">devashi.sh</a>
+        <div class="nav-links">
+          <a href="/#products">work</a>
+          <a href="/blog">writing</a>
+          <a href="/#consulting">consulting</a>
+          <a href="mailto:devashishjadhav909@gmail.com">contact</a>
+        </div>
+        <button class="nav-toggle" aria-label="Toggle menu" id="navToggle">☰</button>
+      </nav>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="footer">
+        <div class="footer-inner">
+          <span class="footer-handle">Devashish Jadhav · Mumbai</span>
+          <div class="footer-links">
+            <a href="https://github.com/ddevilz" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://x.com/dev_j7" target="_blank" rel="noopener">X</a>
+            <a href="https://www.linkedin.com/in/devashish-jadhav/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://news.ycombinator.com/user?id=devashishjadhav" target="_blank" rel="noopener">HN</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  .site-wrap {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 var(--px);
+  }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-1);
+    letter-spacing: -0.02em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 24px;
+  }
+
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-2);
+    letter-spacing: 0.05em;
+    transition: color 0.15s;
+  }
+
+  .nav-links a:hover {
+    color: var(--text-1);
+  }
+
+  .nav-toggle {
+    display: none;
+    background: none;
+    border: 0.5px solid var(--border-2);
+    color: var(--text-2);
+    font-size: 14px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  @media (max-width: 520px) {
+    .nav-links { display: none; }
+    .nav-toggle { display: block; }
+  }
+
+  /* FOOTER */
+  .footer {
+    padding: 40px 0 32px;
+    margin-top: 80px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-handle {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 20px;
+  }
+
+  .footer-links a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: 0.05em;
+    transition: color 0.15s;
+  }
+
+  .footer-links a:hover {
+    color: var(--text-2);
+  }
+</style>
+
+<script>
+  // Mobile nav toggle
+  const toggle = document.getElementById('navToggle');
+  const links = document.querySelector('.nav-links') as HTMLElement | null;
+  toggle?.addEventListener('click', () => {
+    if (!links) return;
+    const open = links.style.display === 'flex';
+    links.style.display = open ? 'none' : 'flex';
+    links.style.flexDirection = 'column';
+    links.style.position = 'absolute';
+    links.style.top = '70px';
+    links.style.right = '24px';
+    links.style.background = 'var(--surface)';
+    links.style.border = '0.5px solid var(--border-2)';
+    links.style.borderRadius = 'var(--radius-md)';
+    links.style.padding = '16px 20px';
+    links.style.gap = '16px';
+    links.style.zIndex = '100';
+  });
+</script>

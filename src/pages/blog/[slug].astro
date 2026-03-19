@@ -1,0 +1,169 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+
+const formattedDate = post.data.pubDate.toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<Layout title={`${post.data.title} — Devashish Jadhav`} description={post.data.description}>
+  <article class="post-article">
+    <header class="post-header">
+      <div class="post-tags">
+        {post.data.tags.map((tag) => (
+          <span class="tag">{tag}</span>
+        ))}
+      </div>
+      <h1>{post.data.title}</h1>
+      <p class="post-desc">{post.data.description}</p>
+      <div class="post-meta-row">
+        <span class="post-author">Devashish Jadhav</span>
+        <span class="post-sep">·</span>
+        <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      <a href="/blog" class="back-link">← all posts</a>
+      <div class="share-row">
+        <span class="share-label">share</span>
+        <a
+          href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(`https://devashish.dev/blog/${post.slug}`)}&via=dev_j7`}
+          target="_blank"
+          rel="noopener"
+          class="share-link"
+        >X</a>
+        <a
+          href={`https://news.ycombinator.com/submitlink?u=${encodeURIComponent(`https://devashish.dev/blog/${post.slug}`)}&t=${encodeURIComponent(post.data.title)}`}
+          target="_blank"
+          rel="noopener"
+          class="share-link"
+        >HN</a>
+      </div>
+    </footer>
+  </article>
+</Layout>
+
+<style>
+  .post-article {
+    padding: 56px 0;
+    max-width: 640px;
+  }
+
+  .post-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .post-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-3);
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: 800;
+    color: var(--text-1);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .post-desc {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-2);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .post-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-3);
+  }
+
+  .post-sep {
+    color: var(--border-2);
+  }
+
+  .post-footer {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .back-link {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-2);
+    transition: color 0.15s;
+  }
+
+  .back-link:hover {
+    color: var(--text-1);
+  }
+
+  .share-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .share-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .share-link {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-2);
+    transition: color 0.15s;
+  }
+
+  .share-link:hover {
+    color: var(--text-1);
+  }
+</style>
